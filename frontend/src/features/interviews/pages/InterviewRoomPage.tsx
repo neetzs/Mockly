@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, Play, RotateCcw, Send } from 'lucide-react';
 import { useAuth } from '../../auth/context';
 import { ApiError, interviewService } from '../services/interview.service';
 import { EvaluationPanel } from '../components/EvaluationPanel';
+import { EvaluationProgress } from '../components/EvaluationProgress';
 import { CertificateDownloadButton } from '../components/CertificateDownloadButton';
 import { difficultyLabel, languageLabel, monacoLanguageId } from '../languages';
 import { practiceService } from '@/features/practice/services/practice.service';
@@ -150,6 +151,8 @@ export const InterviewRoomPage: React.FC = () => {
             {isBusy ? 'Evaluando con IA…' : 'Enviar solución'}
           </button>
         )}
+
+        {isInProgress && isBusy && <EvaluationProgress />}
 
         {actionError && <p className="text-sm text-danger">{actionError}</p>}
 

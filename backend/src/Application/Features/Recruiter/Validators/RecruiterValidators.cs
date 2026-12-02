@@ -20,11 +20,40 @@ public sealed class CreateJobOpeningRequestValidator : AbstractValidator<CreateJ
         // Stop: si la lista falta (null), las reglas siguientes no se evalúan (si no, revientan con NullReference).
         RuleFor(x => x.ChallengeIds)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("Elegí al menos un reto.")
-            .Must(ids => ids.Count <= JobOpening.MaxChallenges)
-                .WithMessage($"Podés elegir como máximo {JobOpening.MaxChallenges} retos.")
+            .NotNull().WithMessage("Elegí al menos un reto.")
             .Must(ids => ids.Distinct().Count() == ids.Count)
                 .WithMessage("Hay retos repetidos.");
+
+        // El tope cuenta los de la biblioteca más los propios.
+        RuleFor(x => x.ChallengeIds.Count + (x.CustomChallenges == null ? 0 : x.CustomChallenges.Count))
+            .GreaterThan(0).WithMessage("Elegí o creá al menos un reto.")
+            .LessThanOrEqualTo(JobOpening.MaxChallenges)
+                .WithMessage($"Una búsqueda puede tener como máximo {JobOpening.MaxChallenges} retos.")
+            .OverridePropertyName("Challenges")
+            .When(x => x.ChallengeIds != null);
+
+        RuleForEach(x => x.CustomChallenges).SetValidator(new CustomChallengeRequestValidator());
+    }
+}
+
+public sealed class CustomChallengeRequestValidator : AbstractValidator<CustomChallengeRequest>
+{
+    public CustomChallengeRequestValidator()
+    {
+        // Los máximos coinciden con las columnas de la base (TechnicalChallengeConfiguration).
+        RuleFor(x => x.Title)
+            .NotEmpty().WithMessage("El reto necesita un título.")
+            .MaximumLength(200).WithMessage("El título del reto no puede superar los 200 caracteres.");
+
+        RuleFor(x => x.Description)
+            .NotEmpty().WithMessage("El reto necesita una consigna.")
+            .MaximumLength(5000).WithMessage("La consigna no puede superar los 5000 caracteres.");
+
+        RuleFor(x => x.InitialCodeTemplate)
+            .MaximumLength(10000).WithMessage("El código inicial no puede superar los 10000 caracteres.");
+
+        RuleFor(x => x.Difficulty).IsInEnum().WithMessage("El nivel del reto no es válido.");
+        RuleFor(x => x.Language).IsInEnum().WithMessage("El lenguaje del reto no es válido.");
     }
 }
 

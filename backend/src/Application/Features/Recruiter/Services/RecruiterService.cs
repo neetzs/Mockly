@@ -98,6 +98,12 @@ public sealed class RecruiterService : IRecruiterService
             opening.AddChallengeFromLibrary(libraryChallenges.Single(c => c.Id == id));
         }
 
+        // Los retos propios van después de los de la biblioteca.
+        foreach (var custom in request.CustomChallenges ?? [])
+        {
+            opening.AddCustomChallenge(custom.Title, custom.Description, custom.InitialCodeTemplate ?? string.Empty, custom.Difficulty, custom.Language);
+        }
+
         // Add recorre el grafo: la búsqueda y sus retos copiados quedan como nuevos (INSERT).
         _context.JobOpenings.Add(opening);
         await _context.SaveChangesAsync(cancellationToken);

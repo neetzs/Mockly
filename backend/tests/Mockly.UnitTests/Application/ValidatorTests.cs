@@ -84,6 +84,41 @@ public class ValidatorTests
         Assert.False(new CreateJobOpeningRequestValidator().Validate(new CreateJobOpeningRequest("Backend", "", ids)).IsValid);
     }
 
+    private static CustomChallengeRequest Custom(string title = "Reto propio") =>
+        new(title, "Consigna", "// código", ChallengeDifficulty.MidLevel, ProgrammingLanguage.CSharp);
+
+    [Fact]
+    public void CreateJobOpening_OnlyCustomChallenges_Passes()
+    {
+        var request = new CreateJobOpeningRequest("Backend", "", [], [Custom()]);
+
+        Assert.True(new CreateJobOpeningRequestValidator().Validate(request).IsValid);
+    }
+
+    [Fact]
+    public void CreateJobOpening_NoChallengesAtAll_Fails()
+    {
+        Assert.False(new CreateJobOpeningRequestValidator().Validate(new CreateJobOpeningRequest("Backend", "", [], [])).IsValid);
+    }
+
+    [Fact]
+    public void CreateJobOpening_LibraryPlusCustomOverMax_Fails()
+    {
+        var ids = Enumerable.Range(0, JobOpening.MaxChallenges).Select(_ => Guid.NewGuid()).ToList();
+
+        Assert.False(new CreateJobOpeningRequestValidator().Validate(new CreateJobOpeningRequest("Backend", "", ids, [Custom()])).IsValid);
+    }
+
+    [Fact]
+    public void CreateJobOpening_CustomChallengeWithoutTitleOrValidEnums_Fails()
+    {
+        var invalid = new CustomChallengeRequest("", "Consigna", null, (ChallengeDifficulty)99, (ProgrammingLanguage)99);
+
+        var result = new CreateJobOpeningRequestValidator().Validate(new CreateJobOpeningRequest("Backend", "", [], [invalid]));
+
+        Assert.Equal(3, result.Errors.Count);
+    }
+
     [Fact]
     public void CreateJobOpening_DuplicateChallenges_Fails()
     {

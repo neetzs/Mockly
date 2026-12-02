@@ -20,6 +20,7 @@ public interface IInterviewEvaluationService
     Task<TechnicalScoreResult> EvaluateSubmissionAsync(
         string challengeDescription,
         ProgrammingLanguage language,
+        ChallengeDifficulty difficulty,
         string submittedCode,
         CancellationToken cancellationToken = default);
 }

@@ -4,7 +4,7 @@ Plataforma SaaS de entrevistas técnicas con evaluación por IA (proyecto integr
 
 ## Cómo levantarlo
 ```bash
-podman compose up -d                     # PostgreSQL 17 en localhost:5432 (mockly_db)
+podman compose up -d postgres            # solo la base (localhost:5432, mockly_db); sin "postgres" también levanta api/front en contenedores y ocupa el 5067
 cd backend && dotnet build Mockly.slnx
 dotnet run --project src/WebApi          # API en http://localhost:5067 (https 7161), Scalar en /scalar
 cd frontend && npm install && npm run dev
@@ -12,7 +12,7 @@ cd frontend && npm install && npm run dev
 - Migraciones EF Core (viven en Infrastructure):
   `dotnet ef migrations add <Nombre> --project src/Infrastructure --startup-project src/WebApi`
   `dotnet ef database update --project src/Infrastructure --startup-project src/WebApi`
-- Verificar antes de terminar: `dotnet build Mockly.slnx` en backend y `npm run lint && npm run build` en frontend.
+- Verificar antes de terminar: `dotnet build Mockly.slnx && dotnet test Mockly.slnx` en backend y `npm run lint && npm run build` en frontend (lo mismo que corre el CI).
 - Probar endpoints con `src/WebApi/WebApi.http` o Scalar.
 
 ## Arquitectura backend (Clean Architecture)
@@ -33,10 +33,12 @@ cd frontend && npm install && npm run dev
 ## Git (equipo)
 - Ramas: `main` (releases), `develop` (integración), `feat/<modulo>` para trabajo nuevo.
 - Nunca commitear ni pushear directo a `main`; crear rama desde `develop` y mergear vía PR.
+- CI (`.github/workflows/ci.yml`): jobs `backend` y `frontend` en cada PR/push a `main` y `develop`. Un ruleset exige PR + CI en verde para mergear a esas ramas; las ramas se borran solas al mergear.
 - Commits en inglés con Conventional Commits: `feat(auth): ...`, `fix(...)`, `docs: ...`.
 - No commitear `.env`, `bin/`, `obj/`, `node_modules/`.
 
 ## Estado
-- Hecho: auth JWT (Candidate/Recruiter), sala de entrevista con Monaco, motor de IA (`IChatClient`, JSON estricto) con rate limit, dashboard en tiempo real con SignalR, certificados PDF (QuestPDF), modo práctica, seed de datos demo, búsquedas del reclutador (crear con retos de la biblioteca, invitar candidatos, revisar sesiones, cerrar búsquedas).
+- Hecho: auth JWT (Candidate/Recruiter), sala de entrevista con Monaco, motor de IA (`IChatClient`, JSON estricto) con rate limit, dashboard en tiempo real con SignalR, certificados PDF (QuestPDF), modo práctica, seed de datos demo, búsquedas del reclutador (crear con retos de la biblioteca, invitar candidatos, revisar sesiones, cerrar búsquedas), evaluación calibrada por seniority del reto (Junior/MidLevel/Senior), tests unitarios + CI.
+- Pendiente: deploy (entrega 18/12).
 - Seed demo (solo Development): `recruiter@mockly.dev` / `candidate@mockly.dev`, password `Demo123!`.
 - `../mockly.ai/` es un borrador viejo: ignorarlo.

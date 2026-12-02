@@ -41,15 +41,12 @@ public class TechnicalChallenge : BaseEntity
             throw new DomainException("Solo se pueden agregar retos de la biblioteca.");
         }
 
-        return new TechnicalChallenge(Title, Description, InitialCodeTemplate, Difficulty, Language, jobOpeningId)
-        {
-            Position = position,
-        };
+        return new TechnicalChallenge(Title, Description, InitialCodeTemplate, Difficulty, Language, jobOpeningId, position);
     }
 
     private TechnicalChallenge() { }
 
-    public TechnicalChallenge(string title, string description, string initialCodeTemplate, ChallengeDifficulty difficulty, ProgrammingLanguage language, Guid? jobOpeningId)
+    public TechnicalChallenge(string title, string description, string initialCodeTemplate, ChallengeDifficulty difficulty, ProgrammingLanguage language, Guid? jobOpeningId, int position = 0)
     {
         Title = title.Trim();
         Description = description.Trim();
@@ -57,5 +54,6 @@ public class TechnicalChallenge : BaseEntity
         Difficulty = difficulty;
         Language = language;
         JobOpeningId = jobOpeningId;
+        Position = position;
     }
 }

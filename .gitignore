@@ -26,3 +26,6 @@ Thumbs.db
 
 # Herramientas locales
 repomix-output.xml
+
+# Playwright MCP (capturas de pruebas en el navegador)
+.playwright-mcp/

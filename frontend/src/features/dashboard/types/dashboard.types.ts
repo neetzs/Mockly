@@ -43,10 +43,19 @@ export interface LibraryChallenge {
   language: ProgrammingLanguage;
 }
 
+export interface CustomChallengeRequest {
+  title: string;
+  description: string;
+  initialCodeTemplate: string;
+  difficulty: ChallengeDifficulty;
+  language: ProgrammingLanguage;
+}
+
 export interface CreateJobOpeningRequest {
   title: string;
   description: string;
   challengeIds: string[];
+  customChallenges: CustomChallengeRequest[];
 }
 
 export interface CandidateSession {

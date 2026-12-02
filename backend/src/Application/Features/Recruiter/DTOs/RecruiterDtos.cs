@@ -1,7 +1,9 @@
 // backend/src/Application/Features/Recruiter/DTOs/RecruiterDtos.cs
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Mockly.Application.Features.Interviews.DTOs;
 using Mockly.Domain.Entities;
+using Mockly.Domain.Enums;
 using Mockly.Domain.Interfaces;
 
 namespace Mockly.Application.Features.Recruiter.DTOs;
@@ -72,7 +74,17 @@ public sealed record LibraryChallengeResponse(
 public sealed record CreateJobOpeningRequest(
     string Title,
     string Description,
-    IReadOnlyList<Guid> ChallengeIds
+    IReadOnlyList<Guid> ChallengeIds,
+    IReadOnlyList<CustomChallengeRequest>? CustomChallenges = null
+);
+
+/// Reto escrito por el reclutador. Los enums viajan por nombre ("Senior", "CSharp"), igual que en las respuestas.
+public sealed record CustomChallengeRequest(
+    string Title,
+    string Description,
+    string? InitialCodeTemplate,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<ChallengeDifficulty>))] ChallengeDifficulty Difficulty,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<ProgrammingLanguage>))] ProgrammingLanguage Language
 );
 
 public sealed record InviteCandidateRequest(string Email);

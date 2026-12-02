@@ -12,6 +12,7 @@ public sealed class FakeInterviewEvaluationService : IInterviewEvaluationService
     public async Task<TechnicalScoreResult> EvaluateSubmissionAsync(
         string challengeDescription,
         ProgrammingLanguage language,
+        ChallengeDifficulty difficulty,
         string submittedCode,
         CancellationToken cancellationToken = default)
     {
@@ -27,6 +28,7 @@ public sealed class FakeInterviewEvaluationService : IInterviewEvaluationService
         if (code.Contains("return")) score += 10;
         if (code.Contains("test")) score += 5;
         if (submittedCode.Length > 200) score += 10;
+        score -= ((int)difficulty - 1) * 10; // a mayor seniority, más exigente (Junior 0, MidLevel -10, Senior -20)
 
         score = Math.Clamp(score, 0, 100);
 

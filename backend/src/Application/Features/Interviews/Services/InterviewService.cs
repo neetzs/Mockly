@@ -125,6 +125,7 @@ public sealed class InterviewService : IInterviewService
         var result = await _evaluationService.EvaluateSubmissionAsync(
             session.TechnicalChallenge.Description,
             session.TechnicalChallenge.Language,
+            session.TechnicalChallenge.Difficulty,
             request.Code,
             cancellationToken);
 

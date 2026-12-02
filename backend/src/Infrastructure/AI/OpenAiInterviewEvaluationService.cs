@@ -35,6 +35,8 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
         - Si el código no compilaría o no se ejecutaría, decilo en el summary y penalizá codeQualityScore.
         - architectureScore: en lenguajes generales mirá separación de responsabilidades y extensibilidad;
           en SQL mirá estructura de la consulta (CTEs, JOINs correctos, sin subconsultas innecesarias).
+        - Calibrá la exigencia según el nivel de <seniority> y las expectativas que lo acompañan:
+          el mismo código puede merecer una nota alta para Junior y una baja para Senior.
         - Todos los puntajes son enteros de 0 a 100.
         - summary: 2 a 3 oraciones. strengths e improvements: entre 1 y 4 ítems concretos cada uno.
         - Respondé en español rioplatense, con tono profesional y constructivo.
@@ -60,6 +62,7 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
     public async Task<TechnicalScoreResult> EvaluateSubmissionAsync(
         string challengeDescription,
         ProgrammingLanguage language,
+        ChallengeDifficulty difficulty,
         string submittedCode,
         CancellationToken cancellationToken = default)
     {
@@ -69,6 +72,8 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
             new(ChatRole.User,
                 $"""
                 <language>{language.ToDisplayName()}</language>
+
+                <seniority>{difficulty}: {SeniorityExpectations(difficulty)}</seniority>
 
                 <challenge>
                 {challengeDescription}
@@ -103,6 +108,21 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
             throw new AiEvaluationException("El servicio de evaluación no está disponible. Intentá enviar de nuevo en unos minutos.");
         }
     }
+
+    /// Qué se le exige al candidato en cada nivel. Va en el mensaje junto al reto para que el modelo calibre la nota.
+    internal static string SeniorityExpectations(ChallengeDifficulty difficulty) => difficulty switch
+    {
+        ChallengeDifficulty.Junior =>
+            "priorizá que la solución funcione y sea legible. No penalices fuerte la falta de patrones avanzados, " +
+            "optimización fina o manejo exhaustivo de casos borde; mencionalo como mejora.",
+        ChallengeDifficulty.MidLevel =>
+            "esperá una solución correcta, con los casos borde comunes cubiertos, nombres claros, uso idiomático " +
+            "del lenguaje y una complejidad razonable.",
+        ChallengeDifficulty.Senior =>
+            "exigí lo de MidLevel más eficiencia óptima, manejo de errores y casos borde completo y un diseño " +
+            "extensible y testeable. Si la solución solo funciona, ningún puntaje debería superar 60.",
+        _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, "Nivel de seniority desconocido.")
+    };
 
     /// Forma exacta que le exigimos al modelo. Los [Description] viajan dentro del JSON Schema
     /// y le explican al LLM qué va en cada campo.

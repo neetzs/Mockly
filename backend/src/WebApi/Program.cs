@@ -94,6 +94,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IInterviewNotifier, SignalRInterviewNotifier>();
 
 // 4. OpenAPI Nativo de .NET 10
+builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -141,6 +142,8 @@ app.MapInterviewEndpoints();
 // 8. Dashboard del reclutador: endpoints REST + hub de SignalR (solo Recruiters)
 app.MapRecruiterEndpoints();
 app.MapPracticeEndpoints();
+// GET /health → 200 "Healthy": lo usan las plataformas de deploy para saber si la API está viva.
+app.MapHealthChecks("/health");
 app.MapHub<InterviewHub>("/hubs/interviews")
    .RequireAuthorization(policy => policy.RequireRole(nameof(Mockly.Domain.Enums.UserRole.Recruiter)));
 

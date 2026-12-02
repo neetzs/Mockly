@@ -38,12 +38,23 @@ public class JobOpening : BaseEntity
     /// Agrega a la búsqueda una copia de un reto de la biblioteca.
     public void AddChallengeFromLibrary(TechnicalChallenge libraryChallenge)
     {
+        EnsureRoomForChallenge();
+        Challenges.Add(libraryChallenge.CopyForJobOpening(Id, Challenges.Count));
+    }
+
+    /// Agrega un reto escrito por el reclutador. Pertenece solo a esta búsqueda: no entra a la biblioteca de práctica.
+    public void AddCustomChallenge(string title, string description, string initialCodeTemplate, ChallengeDifficulty difficulty, ProgrammingLanguage language)
+    {
+        EnsureRoomForChallenge();
+        Challenges.Add(new TechnicalChallenge(title, description, initialCodeTemplate, difficulty, language, Id, Challenges.Count));
+    }
+
+    private void EnsureRoomForChallenge()
+    {
         if (Challenges.Count >= MaxChallenges)
         {
             throw new DomainException($"Una búsqueda puede tener como máximo {MaxChallenges} retos.");
         }
-
-        Challenges.Add(libraryChallenge.CopyForJobOpening(Id, Challenges.Count));
     }
 
     /// Invita a un candidato: le crea una entrevista pendiente por cada reto de la búsqueda.

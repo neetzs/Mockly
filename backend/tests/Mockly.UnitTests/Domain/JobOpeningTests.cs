@@ -39,6 +39,29 @@ public class JobOpeningTests
     }
 
     [Fact]
+    public void AddCustomChallenge_BelongsToOpening_AfterLibraryChallenges()
+    {
+        var opening = OpeningWithChallenges(1);
+
+        opening.AddCustomChallenge("  Reto propio ", "Consigna", "// código", ChallengeDifficulty.Senior, ProgrammingLanguage.Python);
+
+        var custom = opening.Challenges.Last();
+        Assert.Equal("Reto propio", custom.Title);
+        Assert.Equal(opening.Id, custom.JobOpeningId);
+        Assert.False(custom.IsPractice);
+        Assert.Equal(1, custom.Position);
+    }
+
+    [Fact]
+    public void AddCustomChallenge_OverMax_Throws()
+    {
+        var opening = OpeningWithChallenges(JobOpening.MaxChallenges);
+
+        Assert.Throws<DomainException>(() =>
+            opening.AddCustomChallenge("Reto", "Consigna", "", ChallengeDifficulty.Junior, ProgrammingLanguage.CSharp));
+    }
+
+    [Fact]
     public void Invite_CreatesOneSessionPerChallenge()
     {
         var opening = OpeningWithChallenges(3);

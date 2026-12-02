@@ -45,6 +45,7 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
     private readonly IChatClient _chatClient;
     private readonly ILogger<OpenAiInterviewEvaluationService> _logger;
     private readonly float? _temperature;
+    private readonly ReasoningEffort? _reasoningEffort;
 
     public OpenAiInterviewEvaluationService(IChatClient chatClient, ILogger<OpenAiInterviewEvaluationService> logger, IConfiguration configuration)
     {
@@ -56,6 +57,12 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
         // (útil con modelos clásicos como gpt-4.1-mini, donde baja la variación entre notas).
         _temperature = float.TryParse(configuration["OpenAI:Temperature"], NumberStyles.Float, CultureInfo.InvariantCulture, out var temperature)
             ? temperature
+            : null;
+
+        // Cuánto "piensa" un modelo de razonamiento antes de responder: es lo que más pesa en la demora.
+        // Sin configurar, el proveedor usa su valor por defecto. Valores: None, Low, Medium, High, ExtraHigh.
+        _reasoningEffort = Enum.TryParse<ReasoningEffort>(configuration["OpenAI:ReasoningEffort"], ignoreCase: true, out var effort)
+            ? effort
             : null;
     }
 
@@ -85,7 +92,11 @@ public sealed class OpenAiInterviewEvaluationService : IInterviewEvaluationServi
                 """)
         ];
 
-        var options = new ChatOptions { Temperature = _temperature };
+        var options = new ChatOptions
+        {
+            Temperature = _temperature,
+            Reasoning = _reasoningEffort is { } effort ? new ReasoningOptions { Effort = effort } : null,
+        };
 
         try
         {

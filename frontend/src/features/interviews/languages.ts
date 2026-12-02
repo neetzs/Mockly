@@ -14,11 +14,15 @@ const LANGUAGES: Record<ProgrammingLanguage, { label: string; monaco: string }> 
 };
 
 // Si el backend suma un lenguaje antes que el frontend, mostramos el nombre crudo sin resaltado.
+export const LANGUAGE_OPTIONS = Object.keys(LANGUAGES) as ProgrammingLanguage[];
+
 export const languageLabel = (language: string): string =>
   LANGUAGES[language as ProgrammingLanguage]?.label ?? language;
 
 // Niveles del enum ChallengeDifficulty del backend, con el nombre que se usa en el mercado local.
 const DIFFICULTIES: Record<string, string> = { Junior: 'Junior', MidLevel: 'Semi Senior', Senior: 'Senior' };
+
+export const DIFFICULTY_OPTIONS = ['Junior', 'MidLevel', 'Senior'] as const;
 
 export const difficultyLabel = (difficulty: string): string => DIFFICULTIES[difficulty] ?? difficulty;
 

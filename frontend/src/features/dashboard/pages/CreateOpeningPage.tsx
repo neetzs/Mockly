@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/context';
 import { ApiError } from '@/features/interviews/services/interview.service';
 import { difficultyLabel, languageLabel } from '@/features/interviews/languages';
 import { recruiterService } from '../services/recruiter.service';
-import type { LibraryChallenge } from '../types/dashboard.types';
+import { CustomChallengeForm } from '../components/CustomChallengeForm';
+import type { CustomChallengeRequest, LibraryChallenge } from '../types/dashboard.types';
 
 // Mismo tope que JobOpening.MaxChallenges en el backend (el backend lo vuelve a validar).
 const MAX_CHALLENGES = 5;
 
-/** Alta de una búsqueda: título, descripción y los retos de la biblioteca que van a resolver los candidatos. */
+/** Alta de una búsqueda: título, descripción, retos de la biblioteca y retos propios del reclutador. */
 export const CreateOpeningPage: React.FC = () => {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ export const CreateOpeningPage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
+  const [customs, setCustoms] = useState<CustomChallengeRequest[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +50,7 @@ export const CreateOpeningPage: React.FC = () => {
     setError(null);
     try {
       const opening = await recruiterService.createOpening(
-        { title: title.trim(), description: description.trim(), challengeIds: selected },
+        { title: title.trim(), description: description.trim(), challengeIds: selected, customChallenges: customs },
         token,
       );
       navigate(`/dashboard/openings/${opening.id}`);
@@ -59,7 +61,8 @@ export const CreateOpeningPage: React.FC = () => {
     }
   };
 
-  const limitReached = selected.length >= MAX_CHALLENGES;
+  const total = selected.length + customs.length;
+  const limitReached = total >= MAX_CHALLENGES;
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto space-y-6 text-left">
@@ -71,8 +74,8 @@ export const CreateOpeningPage: React.FC = () => {
       <div className="space-y-1">
         <h2 className="text-2xl font-bold text-foreground">Nueva búsqueda</h2>
         <p className="text-sm text-muted-foreground">
-          Elegí los retos que van a resolver los candidatos. Cada uno se copia a la búsqueda, así todos se evalúan con la
-          misma consigna.
+          Elegí retos de la biblioteca o escribí los tuyos. Cada uno queda guardado en la búsqueda, así todos los
+          candidatos se evalúan con la misma consigna.
         </p>
       </div>
 
@@ -107,7 +110,7 @@ export const CreateOpeningPage: React.FC = () => {
         <legend className="flex w-full items-baseline justify-between text-sm font-medium text-foreground">
           Retos
           <span className="font-normal text-muted-foreground">
-            {selected.length} de {MAX_CHALLENGES} como máximo
+            {total} de {MAX_CHALLENGES} como máximo
           </span>
         </legend>
 
@@ -153,11 +156,44 @@ export const CreateOpeningPage: React.FC = () => {
             })}
           </ul>
         )}
+
+        {customs.length > 0 && (
+          <ul className="space-y-2">
+            {customs.map((challenge, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 rounded-xl border border-indigo-500/50 bg-indigo-500/10 px-4 py-3"
+              >
+                {/* Los propios van después de los de la biblioteca, igual que en el backend */}
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-indigo-500 bg-indigo-600 text-[11px] font-semibold text-white">
+                  {selected.length + i + 1}
+                </span>
+                <span className="min-w-0 flex-1 space-y-1">
+                  <span className="block font-medium text-foreground">{challenge.title}</span>
+                  <span className="block text-xs text-subtle font-mono">
+                    {languageLabel(challenge.language)} · {difficultyLabel(challenge.difficulty)} · propio
+                  </span>
+                  <span className="block text-xs text-muted-foreground line-clamp-2">{challenge.description}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCustoms((prev) => prev.filter((_, j) => j !== i))}
+                  aria-label={`Quitar ${challenge.title}`}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <CustomChallengeForm disabled={limitReached} onAdd={(c) => setCustoms((prev) => [...prev, c])} />
       </fieldset>
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      <Button type="submit" disabled={isSaving || selected.length === 0 || title.trim() === ''}>
+      <Button type="submit" disabled={isSaving || total === 0 || title.trim() === ''}>
         {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
         Crear búsqueda
       </Button>

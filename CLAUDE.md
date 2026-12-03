@@ -15,6 +15,12 @@ cd frontend && npm install && npm run dev
 - Verificar antes de terminar: `dotnet build Mockly.slnx && dotnet test Mockly.slnx` en backend y `npm run lint && npm run build` en frontend (lo mismo que corre el CI).
 - Probar endpoints con `src/WebApi/WebApi.http` o Scalar.
 
+## Deploy (Azure for Students)
+- `infra/azure/deploy.sh`: crea o actualiza todo en `mockly-rg` (brazilsouth): Postgres Flexible B1ms, ACR, y dos Container Apps (`mockly-api`, `mockly-web`). Requiere `az login` y podman; la key de OpenAI la toma de los user-secrets de la API.
+- Deploya el commit actual (`git archive HEAD`), no los cambios sin commitear. Secretos generados en `infra/azure/.deploy.env` (gitignored, no perderlo: tiene la password de Postgres).
+- Restricciones de la suscripción: solo algunas regiones, sin Static Web Apps ni ACR Tasks (por eso las imágenes se compilan en local).
+- Las apps escalan a 0: la primera visita tarda ~15 s. Para la demo: `MIN_REPLICAS=1 infra/azure/deploy.sh`.
+
 ## Arquitectura backend (Clean Architecture)
 - `Domain`: entidades, enums, interfaces. Sin dependencias externas.
 - `Application`: casos de uso por feature en `Features/<Feature>/` (DTOs, validadores FluentValidation, servicios). Depende solo de Domain. Usa la abstracción del DbContext, no EF directo.
@@ -39,6 +45,6 @@ cd frontend && npm install && npm run dev
 
 ## Estado
 - Hecho: auth JWT (Candidate/Recruiter), sala de entrevista con Monaco, motor de IA (`IChatClient`, JSON estricto) con rate limit, dashboard en tiempo real con SignalR, certificados PDF (QuestPDF), modo práctica, seed de datos demo, búsquedas del reclutador (crear con retos de la biblioteca, invitar candidatos, revisar sesiones, cerrar búsquedas), evaluación calibrada por seniority del reto (Junior/MidLevel/Senior), tests unitarios + CI.
-- Pendiente: deploy (entrega 18/12).
+- Deploy en Azure: front https://mockly-web.livelyflower-4c57b67d.brazilsouth.azurecontainerapps.io (entrega 18/12).
 - Seed demo (solo Development): `recruiter@mockly.dev` / `candidate@mockly.dev`, password `Demo123!`.
 - `../mockly.ai/` es un borrador viejo: ignorarlo.

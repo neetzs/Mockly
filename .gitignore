@@ -29,3 +29,6 @@ repomix-output.xml
 
 # Playwright MCP (capturas de pruebas en el navegador)
 .playwright-mcp/
+
+# Deploy en Azure: secretos generados por infra/azure/deploy.sh
+infra/azure/.deploy.env

@@ -45,6 +45,6 @@ cd frontend && npm install && npm run dev
 
 ## Estado
 - Hecho: auth JWT (Candidate/Recruiter), sala de entrevista con Monaco, motor de IA (`IChatClient`, JSON estricto) con rate limit, dashboard en tiempo real con SignalR, certificados PDF (QuestPDF), modo práctica, seed de datos demo, búsquedas del reclutador (crear con retos de la biblioteca, invitar candidatos, revisar sesiones, cerrar búsquedas), evaluación calibrada por seniority del reto (Junior/MidLevel/Senior), tests unitarios + CI.
-- Deploy en Azure: front https://mockly-web.livelyflower-4c57b67d.brazilsouth.azurecontainerapps.io (entrega 18/12).
+- Deploy en Azure: front https://mockly-web.livelyflower-4c57b67d.brazilsouth.azurecontainerapps.io (entrega 14/12).
 - Seed demo (solo Development): `recruiter@mockly.dev` / `candidate@mockly.dev`, password `Demo123!`.
 - `../mockly.ai/` es un borrador viejo: ignorarlo.

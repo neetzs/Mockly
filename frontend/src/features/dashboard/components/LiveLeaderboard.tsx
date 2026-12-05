@@ -14,7 +14,8 @@ interface Props {
 const scoreColor = (score: number): string =>
   score >= 75 ? 'text-success' : score >= 50 ? 'text-warning' : 'text-danger';
 
-const MEDALS = ['text-warning', 'text-soft', 'text-orange-400'];
+// Oro, plata y bronce.
+const MEDALS = ['text-yellow-500', 'text-slate-400', 'text-amber-700'];
 
 /** Tabla de posiciones. La fila recién llegada por SignalR se resalta unos segundos. */
 export const LiveLeaderboard: React.FC<Props> = ({ ranking, selectedId, highlightedId, onSelect }) => {

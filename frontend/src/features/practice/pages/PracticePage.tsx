@@ -2,10 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Play } from 'lucide-react';
 import { useAuth } from '@/features/auth/context';
-import { ApiError } from '@/features/interviews/services/interview.service';
+import { ApiError, interviewService } from '@/features/interviews/services/interview.service';
 import { difficultyLabel, languageLabel, type ProgrammingLanguage } from '@/features/interviews/languages';
+import type { InterviewSummary } from '@/features/interviews/types/interview.types';
 import { practiceService } from '../services/practice.service';
 import type { PracticeChallenge } from '../types/practice.types';
+import { PracticeHistory } from '../components/PracticeHistory';
+
+/** Solo los intentos de práctica terminados, del más viejo al más nuevo (ISO 8601 ordena bien como texto). */
+const completedPracticeAttempts = (interviews: InterviewSummary[]) =>
+  interviews
+    .filter((i) => i.jobOpeningTitle === null && i.status === 'Completed' && i.overallScore !== null && i.completedAtUtc !== null)
+    .sort((a, b) => a.completedAtUtc!.localeCompare(b.completedAtUtc!));
 
 /**
  * Biblioteca de práctica: retos que cualquier candidato puede resolver las veces que quiera.
@@ -16,6 +24,7 @@ export const PracticePage: React.FC = () => {
   const navigate = useNavigate();
 
   const [challenges, setChallenges] = useState<PracticeChallenge[] | null>(null);
+  const [history, setHistory] = useState<InterviewSummary[] | null>(null);
   const [language, setLanguage] = useState<ProgrammingLanguage | 'all'>('all');
   const [startingId, setStartingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +41,13 @@ export const PracticePage: React.FC = () => {
         if (err instanceof ApiError && err.status === 401) logout();
         setError(err instanceof Error ? err.message : 'No se pudo cargar la biblioteca.');
       });
+
+    // El historial sale de "mis entrevistas" (incluye las prácticas). Si falla, la biblioteca sigue usable:
+    // solo se oculta el gráfico.
+    interviewService
+      .getMine(token, controller.signal)
+      .then((interviews) => setHistory(completedPracticeAttempts(interviews)))
+      .catch(() => {});
 
     return () => controller.abort();
   }, [token, logout]);
@@ -74,6 +90,8 @@ export const PracticePage: React.FC = () => {
           Resolvé retos las veces que quieras y recibí una devolución de la IA. Tus prácticas no las ve ningún reclutador.
         </p>
       </div>
+
+      {history && <PracticeHistory attempts={history} />}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por lenguaje">
         <FilterChip active={language === 'all'} onClick={() => setLanguage('all')}>

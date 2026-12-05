@@ -4,9 +4,12 @@ Mockly es una plataforma SaaS integral diseñada para optimizar, estandarizar y 
 
 > Desarrollado como proyecto integrador para el bootcamp de **Devlights**.
 
+**Demo online:** https://mockly-web.livelyflower-4c57b67d.brazilsouth.azurecontainerapps.io
+(usuarios `recruiter@mockly.dev` / `candidate@mockly.dev`, contraseña `Demo123!`; la primera visita puede tardar ~15 s porque las apps escalan a 0)
+
 ---
 
-## Funcionalidades Clave del MVP (En Desarrollo)
+## Funcionalidades Clave del MVP
 
 - **Landing Page SaaS (`/`):** Presentación del producto, propuesta de valor y comparativa de tiers de suscripción simulados.
 - **Autenticación Basada en Roles (RBAC):** Flujo seguro de login y registro segregado para `Candidate` y `Recruiter` con JWT.
@@ -98,4 +101,17 @@ dotnet user-secrets set "OpenAI:ApiKey" "sk-..." --project backend/src/WebApi
 | `RateLimiting:AiEvaluation:PermitLimit` | `5` | Envíos de código por usuario por ventana |
 | `RateLimiting:AiEvaluation:WindowSeconds` | `60` | Duración de la ventana |
 
-En Docker o AWS se pasan como variables de entorno reemplazando `:` por `__` (por ejemplo `OpenAI__Model`). En producción la key va en AWS Secrets Manager o SSM Parameter Store, nunca en el repo.
+En Docker o en Azure se pasan como variables de entorno reemplazando `:` por `__` (por ejemplo `OpenAI__Model`). En producción la key va como secreto de la Container App, nunca en el repo.
+
+## Deploy (Azure Container Apps)
+
+`infra/azure/deploy.sh` crea o actualiza todo en el resource group `mockly-rg` (región `brazilsouth`): PostgreSQL Flexible Server (B1ms), Azure Container Registry y dos Container Apps (`mockly-api` y `mockly-web`).
+
+```bash
+az login
+infra/azure/deploy.sh                    # deploya el último commit (git archive HEAD), no los cambios sin commitear
+MIN_REPLICAS=1 infra/azure/deploy.sh     # para una demo: evita el arranque en frío de ~15 s
+```
+
+- Las imágenes se compilan en local con Podman y se suben al registry (la suscripción de estudiante no permite ACR Tasks).
+- Los secretos generados (password de Postgres, clave JWT) quedan en `infra/azure/.deploy.env`, que está en `.gitignore`. La key de OpenAI se toma de los user-secrets de la API.

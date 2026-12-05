@@ -57,7 +57,40 @@ public sealed class DbSeeder
         // Paso 9 — Biblioteca de práctica: retos sin búsqueda, disponibles para cualquier candidato registrado.
         await SeedPracticeLibraryAsync(cancellationToken);
 
+        // Paso 10 — Bases sembradas con versiones anteriores: reemplaza el código y la devolución de relleno.
+        await UpgradeLegacySampleSubmissionsAsync(cancellationToken);
+
         await LogDemoSessionsAsync(cancellationToken);
+    }
+
+    private async Task UpgradeLegacySampleSubmissionsAsync(CancellationToken cancellationToken)
+    {
+        var legacy = await _context.InterviewSessions
+            .Where(s => s.SubmittedCode == SampleSubmissions.LegacyPlaceholderCode && s.AiFeedbackJson != null)
+            .Select(s => new { s.Id, s.TechnicalChallenge.Title, s.AiFeedbackJson })
+            .ToListAsync(cancellationToken);
+
+        foreach (var session in legacy)
+        {
+            if (SampleSubmissions.ForChallenge(session.Title) is not { } sample) continue;
+
+            // Conserva los puntajes guardados y solo cambia los textos.
+            var old = JsonSerializer.Deserialize<TechnicalScoreResult>(session.AiFeedbackJson!)!;
+            var json = JsonSerializer.Serialize(old with { Summary = sample.Summary, Strengths = sample.Strengths, Improvements = sample.Improvements });
+
+            // ExecuteUpdate escribe directo en la base: es un arreglo de datos demo, no una operación de negocio
+            // (el dominio no permite volver a completar una entrevista terminada).
+            await _context.InterviewSessions
+                .Where(s => s.Id == session.Id)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(s => s.SubmittedCode, sample.Code)
+                    .SetProperty(s => s.AiFeedbackJson, json), cancellationToken);
+        }
+
+        if (legacy.Count > 0)
+        {
+            _logger.LogInformation("Seed: {Count} entrevistas de ejemplo actualizadas con código y devolución reales.", legacy.Count);
+        }
     }
 
     private async Task SeedBaseDataAsync(CancellationToken cancellationToken)
@@ -113,12 +146,12 @@ public sealed class DbSeeder
 
         var passwordHash = _passwordHasher.HashPassword(DemoPassword);
 
-        // (nombre, email, índice del reto, calidad, resolución, arquitectura)
-        var samples = new (string Name, string Email, int Challenge, int Quality, int Solving, int Architecture)[]
+        // (nombre, email, índice del reto, calidad, resolución, arquitectura, solución)
+        var samples = new (string Name, string Email, int Challenge, int Quality, int Solving, int Architecture, SampleSubmission Submission)[]
         {
-            ("Ana Torres", "ana@ranking.mockly.dev", 2, 92, 88, 85),
-            ("Bruno Díaz", "bruno@ranking.mockly.dev", 1, 70, 64, 58),
-            ("Lucía Fernández", "lucia@ranking.mockly.dev", 0, 81, 95, 72),
+            ("Ana Torres", "ana@ranking.mockly.dev", 2, 92, 88, 85, SampleSubmissions.BalancedParentheses),
+            ("Bruno Díaz", "bruno@ranking.mockly.dev", 1, 70, 64, 58, SampleSubmissions.ReverseString),
+            ("Lucía Fernández", "lucia@ranking.mockly.dev", 0, 81, 95, 72, SampleSubmissions.FizzBuzz),
         };
 
         foreach (var sample in samples)
@@ -126,7 +159,7 @@ public sealed class DbSeeder
             var candidate = new User(sample.Email, passwordHash, sample.Name, UserRole.Candidate);
             _context.Users.Add(candidate);
             _context.InterviewSessions.Add(CreateCompletedSession(
-                candidate.Id, jobOpening.Id, challenges[sample.Challenge].Id, sample.Quality, sample.Solving, sample.Architecture));
+                candidate.Id, jobOpening.Id, challenges[sample.Challenge].Id, sample.Quality, sample.Solving, sample.Architecture, sample.Submission));
         }
 
         await _context.SaveChangesAsync(cancellationToken);
@@ -164,17 +197,17 @@ public sealed class DbSeeder
             .ToListAsync(cancellationToken);
 
         // (índice del reto, calidad, resolución, arquitectura) — uno por candidato de ejemplo
-        var samples = new (int Challenge, int Quality, int Solving, int Architecture)[]
+        var samples = new (int Challenge, int Quality, int Solving, int Architecture, SampleSubmission Submission)[]
         {
-            (0, 86, 90, 74),   // Python
-            (3, 68, 72, 61),   // SQL
-            (1, 90, 84, 88),   // TypeScript
+            (0, 86, 90, 74, SampleSubmissions.CountWords),     // Python
+            (3, 68, 72, 61, SampleSubmissions.TopCustomers),   // SQL
+            (1, 90, 84, 88, SampleSubmissions.GroupBy),        // TypeScript
         };
 
         foreach (var (user, sample) in rankingCandidates.Zip(samples))
         {
             _context.InterviewSessions.Add(CreateCompletedSession(
-                user.Id, jobOpening.Id, challenges[sample.Challenge].Id, sample.Quality, sample.Solving, sample.Architecture));
+                user.Id, jobOpening.Id, challenges[sample.Challenge].Id, sample.Quality, sample.Solving, sample.Architecture, sample.Submission));
         }
 
         await _context.SaveChangesAsync(cancellationToken);
@@ -197,7 +230,7 @@ public sealed class DbSeeder
         _logger.LogInformation("Biblioteca de práctica sembrada: {Count} retos.", library.Count);
     }
 
-    private static InterviewSession CreateCompletedSession(Guid candidateId, Guid jobOpeningId, Guid challengeId, int quality, int solving, int architecture)
+    private static InterviewSession CreateCompletedSession(Guid candidateId, Guid jobOpeningId, Guid challengeId, int quality, int solving, int architecture, SampleSubmission submission)
     {
         var session = new InterviewSession(candidateId, jobOpeningId, challengeId);
 
@@ -205,12 +238,12 @@ public sealed class DbSeeder
         var overall = ScoreWeights.CalculateOverall(solving, quality, architecture);
         var result = new TechnicalScoreResult(
             overall, quality, solving, architecture,
-            "Evaluación de ejemplo generada por el seeder.",
-            ["Solución correcta para los casos principales."],
-            ["Agregar tests unitarios."]);
+            submission.Summary,
+            submission.Strengths,
+            submission.Improvements);
 
         session.Start();
-        session.Complete("// código de ejemplo del seeder", overall, JsonSerializer.Serialize(result));
+        session.Complete(submission.Code, overall, JsonSerializer.Serialize(result));
         return session;
     }
 

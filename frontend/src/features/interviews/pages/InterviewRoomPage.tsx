@@ -187,6 +187,7 @@ export const InterviewRoomPage: React.FC = () => {
           options={{
             readOnly: !isInProgress || isBusy,
             minimap: { enabled: false },
+            lineNumbersMinChars: 3, // el valor por defecto deja un margen muy ancho en celular
             fontSize: 14,
             scrollBeyondLastLine: false,
             automaticLayout: true,

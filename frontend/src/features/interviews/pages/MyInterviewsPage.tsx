@@ -40,8 +40,14 @@ export const MyInterviewsPage: React.FC = () => {
     return <Loader2 className="h-6 w-6 animate-spin text-brand mx-auto" />;
   }
 
-  // Las asignadas por una búsqueda van primero; las prácticas, más recientes arriba.
-  const assigned = interviews.filter((i) => i.jobOpeningTitle !== null);
+  // Las asignadas van primero, agrupadas por búsqueda (Map conserva el orden en que aparece cada una);
+  // las prácticas, más recientes arriba.
+  const assignedByOpening = new Map<string, InterviewSummary[]>();
+  for (const interview of interviews) {
+    if (interview.jobOpeningTitle === null) continue;
+    const group = assignedByOpening.get(interview.jobOpeningTitle) ?? [];
+    assignedByOpening.set(interview.jobOpeningTitle, [...group, interview]);
+  }
   const practice = interviews
     .filter((i) => i.jobOpeningTitle === null)
     .sort((a, b) => (b.completedAtUtc ?? '9999').localeCompare(a.completedAtUtc ?? '9999'));
@@ -78,9 +84,9 @@ export const MyInterviewsPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {assigned.length > 0 && (
-            <InterviewSection title="Asignadas por búsquedas" interviews={assigned} />
-          )}
+          {[...assignedByOpening].map(([opening, group]) => (
+            <InterviewSection key={opening} title={`Búsqueda: ${opening}`} interviews={group} />
+          ))}
           {practice.length > 0 && <InterviewSection title="Historial de práctica" interviews={practice} />}
         </>
       )}
@@ -104,7 +110,6 @@ const InterviewSection: React.FC<{ title: string; interviews: InterviewSummary[]
                 <p className="font-semibold text-foreground">{interview.challengeTitle}</p>
                 <p className="text-xs text-subtle font-mono">
                   {languageLabel(interview.language)} · {difficultyLabel(interview.difficulty)}
-                  {interview.jobOpeningTitle && ` · ${interview.jobOpeningTitle}`}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">

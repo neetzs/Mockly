@@ -38,7 +38,7 @@ export const CandidateRadarChart: React.FC<Props> = ({ candidate, ranking }) => 
       promedio: average(ranking.map((r) => r.problemSolvingScore)),
     },
     {
-      axis: 'Calidad de código',
+      axis: 'Calidad', // una palabra: "Calidad de código" se cortaba en celular
       candidato: candidate.codeQualityScore,
       promedio: average(ranking.map((r) => r.codeQualityScore)),
     },
@@ -60,9 +60,9 @@ export const CandidateRadarChart: React.FC<Props> = ({ candidate, ranking }) => 
 
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={data} outerRadius="70%">
+          <RadarChart data={data} outerRadius="62%" margin={{ top: 8, right: 32, bottom: 8, left: 32 }}>
             <PolarGrid stroke={colors.grid} />
-            <PolarAngleAxis dataKey="axis" tick={{ fill: colors.label, fontSize: 12 }} />
+            <PolarAngleAxis dataKey="axis" tick={{ fill: colors.label, fontSize: 11 }} />
             <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
             <Radar name="Promedio" dataKey="promedio" stroke={colors.average} fill={colors.average} fillOpacity={0.2} />
             <Radar name="Candidato" dataKey="candidato" stroke={colors.stroke} fill={colors.fill} fillOpacity={0.45} />

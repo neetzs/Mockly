@@ -170,10 +170,10 @@ export const RecruiterDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Stat label="Completadas" value={ranking.length} />
         <Stat label="Promedio" value={avg} />
-        <Stat label="Mejor puntaje" value={scores.length ? Math.max(...scores) : 0} />
+        <Stat label="Mejor" value={scores.length ? Math.max(...scores) : 0} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -228,8 +228,9 @@ const LiveIndicator: React.FC<{ status: ConnectionStatus }> = ({ status }) => (
 );
 
 const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => (
-  <div className="rounded-xl border border-border bg-surface/40 px-4 py-3">
-    <p className="text-[11px] uppercase tracking-wider text-subtle">{label}</p>
+  <div className="min-w-0 rounded-xl border border-border bg-surface/40 px-3 py-3 sm:px-4">
+    {/* En celular el tracking ancho hacía que "COMPLETADAS" se saliera de la tarjeta. */}
+    <p className="truncate text-[10px] uppercase tracking-wide text-subtle sm:text-[11px] sm:tracking-wider">{label}</p>
     <p className="text-2xl font-bold font-mono text-foreground">{value}</p>
   </div>
 );

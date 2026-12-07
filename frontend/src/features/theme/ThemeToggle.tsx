@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import {

@@ -1,6 +1,6 @@
 import type { LoginPayload, RegisterPayload, UserSession } from '../types/auth.types';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5067/api/v1';
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5067/api/v1';
 const AUTH_URL = `${BASE_URL}/auth`;
 
     export const authService = {

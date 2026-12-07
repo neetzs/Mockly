@@ -1,6 +1,6 @@
 import type { EvaluationResult, InterviewDetail, InterviewSummary } from '../types/interview.types';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5067/api/v1';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5067/api/v1';
 const INTERVIEWS_URL = `${API_BASE_URL}/interviews`;
 
 /** Error HTTP con el status, para que la UI distinga 401 (sesión vencida), 409 (estado), 503 (IA caída)... */

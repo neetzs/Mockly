@@ -4,11 +4,10 @@ import tailwindcssAnimate from "tailwindcss-animate";
 const tok = (name) => `hsl(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   darkMode: ["class"],
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{ts,tsx}",
   ],
   theme: {
     container: {
@@ -67,3 +66,4 @@ export default {
   },
   plugins: [tailwindcssAnimate],
 };
+export default config;

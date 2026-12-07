@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Trophy } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useTheme } from '@/features/theme';
@@ -93,7 +95,7 @@ export const PracticeHistory: React.FC<Props> = ({ attempts }) => {
           {[...attempts].reverse().slice(0, 5).map((a) => (
             <li key={a.id}>
               <Link
-                to={`/interviews/${a.id}`}
+                href={`/interviews/${a.id}`}
                 className="flex items-center justify-between gap-4 py-2 text-sm hover:text-brand transition-colors"
               >
                 <span className="min-w-0 truncate">

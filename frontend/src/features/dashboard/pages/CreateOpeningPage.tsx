@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/context';
@@ -15,7 +18,7 @@ const MAX_CHALLENGES = 5;
 /** Alta de una búsqueda: título, descripción, retos de la biblioteca y retos propios del reclutador. */
 export const CreateOpeningPage: React.FC = () => {
   const { token, logout } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [library, setLibrary] = useState<LibraryChallenge[] | null>(null);
   const [title, setTitle] = useState('');
@@ -53,7 +56,7 @@ export const CreateOpeningPage: React.FC = () => {
         { title: title.trim(), description: description.trim(), challengeIds: selected, customChallenges: customs },
         token,
       );
-      navigate(`/dashboard/openings/${opening.id}`);
+      router.push(`/dashboard/openings/${opening.id}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) logout();
       setError(err instanceof Error ? err.message : 'No se pudo crear la búsqueda.');
@@ -66,7 +69,7 @@ export const CreateOpeningPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto space-y-6 text-left">
-      <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" />
         Dashboard
       </Link>

@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import Link from 'next/link';
 import { Activity, BellRing, Code2, Loader2, Plus, Settings2 } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import { useSignalR, type ConnectionStatus } from '@/hooks/useSignalR';
@@ -16,11 +18,10 @@ const sortRanking = (rows: CandidateRanking[]): CandidateRanking[] =>
     (a, b) => b.overallScore - a.overallScore || a.completedAtUtc.localeCompare(b.completedAtUtc),
   );
 
-export const RecruiterDashboardPage: React.FC = () => {
+/** requestedOpening viene de ?opening=<id> (lo lee app/(app)/(recruiter)/dashboard/page.tsx con searchParams):
+ *  permite llegar al ranking de una búsqueda puntual desde su página de gestión. */
+export const RecruiterDashboardPage: React.FC<{ requestedOpening: string | null }> = ({ requestedOpening }) => {
   const { token } = useAuth();
-  // ?opening=<id> permite llegar al ranking de una búsqueda puntual (desde su página de gestión).
-  const [searchParams] = useSearchParams();
-  const requestedOpening = searchParams.get('opening');
 
   const [openings, setOpenings] = useState<JobOpeningSummary[] | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(requestedOpening);
@@ -114,7 +115,7 @@ export const RecruiterDashboardPage: React.FC = () => {
           Elegí los retos de la biblioteca, invitá candidatos y seguí sus resultados en vivo desde acá.
         </p>
         <Link
-          to="/dashboard/openings/new"
+          href="/dashboard/openings/new"
           className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
         >
           <Plus className="h-4 w-4" />
@@ -153,7 +154,7 @@ export const RecruiterDashboardPage: React.FC = () => {
           <LiveIndicator status={status} />
           {openingId && (
             <Link
-              to={`/dashboard/openings/${openingId}`}
+              href={`/dashboard/openings/${openingId}`}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface/50 px-3 py-1.5 text-sm text-soft transition-colors hover:border-indigo-500/40 hover:text-foreground"
             >
               <Settings2 className="h-4 w-4" />
@@ -161,7 +162,7 @@ export const RecruiterDashboardPage: React.FC = () => {
             </Link>
           )}
           <Link
-            to="/dashboard/openings/new"
+            href="/dashboard/openings/new"
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
           >
             <Plus className="h-4 w-4" />
@@ -188,7 +189,7 @@ export const RecruiterDashboardPage: React.FC = () => {
             <CandidateRadarChart candidate={selected} ranking={ranking} />
             {/* El puntaje ordena; la decisión se toma leyendo el código */}
             <Link
-              to={`/dashboard/sessions/${selected.sessionId}`}
+              href={`/dashboard/sessions/${selected.sessionId}`}
               className="flex items-center justify-center gap-2 rounded-lg border border-border bg-surface/50 px-4 py-2 text-sm text-soft transition-colors hover:border-indigo-500/40 hover:text-foreground"
             >
               <Code2 className="h-4 w-4" />

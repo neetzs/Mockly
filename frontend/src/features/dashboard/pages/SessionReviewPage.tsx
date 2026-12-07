@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import Editor from '@monaco-editor/react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/context';
@@ -47,7 +50,7 @@ export const SessionReviewPage: React.FC = () => {
     <div className="w-full grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] text-left">
       <aside className="space-y-5">
         <Link
-          to={`/dashboard/openings/${review.jobOpeningId}`}
+          href={`/dashboard/openings/${review.jobOpeningId}`}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />

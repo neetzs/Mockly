@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Check, Minus } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -107,12 +109,12 @@ export const LandingPage: React.FC = () => {
 
             <div className="flex flex-wrap gap-3 pt-2">
               {user ? (
-                <PrimaryLink to={homePathFor(user.role)}>Ir a mi panel</PrimaryLink>
+                <PrimaryLink href={homePathFor(user.role)}>Ir a mi panel</PrimaryLink>
               ) : (
                 <>
-                  <PrimaryLink to="/register">Crear cuenta gratis</PrimaryLink>
+                  <PrimaryLink href="/register">Crear cuenta gratis</PrimaryLink>
                   <Link
-                    to="/login"
+                    href="/login"
                     className="rounded-lg border border-input px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-subtle hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
                   >
                     Probar la demo
@@ -164,7 +166,7 @@ export const LandingPage: React.FC = () => {
                 </ul>
                 {!user && (
                   <Link
-                    to="/register"
+                    href="/register"
                     className="inline-block rounded text-sm font-medium text-brand underline-offset-4 hover:text-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
                   >
                     {audience.cta}
@@ -282,7 +284,7 @@ export const LandingPage: React.FC = () => {
                   {PLANS.map((plan) => (
                     <td key={plan.name} className={`px-4 pb-5 pt-4 ${plan.featured ? 'rounded-b-xl bg-indigo-500/10' : ''}`}>
                       <Link
-                        to="/register"
+                        href="/register"
                         className={`block rounded-lg px-4 py-2.5 text-center text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${
                           plan.featured
                             ? 'bg-indigo-600 text-white hover:bg-indigo-500'
@@ -309,9 +311,9 @@ export const LandingPage: React.FC = () => {
 /* Piezas                                                                     */
 /* -------------------------------------------------------------------------- */
 
-const PrimaryLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
+const PrimaryLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
   <Link
-    to={to}
+    href={href}
     className="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
   >
     {children}

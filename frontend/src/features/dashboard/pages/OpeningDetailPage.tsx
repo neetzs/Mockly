@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, BarChart3, ChevronRight, Loader2, Lock, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,7 +58,7 @@ export const OpeningDetailPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-3xl mx-auto space-y-8 text-left">
-      <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" />
         Dashboard
       </Link>
@@ -67,7 +70,7 @@ export const OpeningDetailPage: React.FC = () => {
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link
-            to={`/dashboard?opening=${opening.id}`}
+            href={`/dashboard?opening=${opening.id}`}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface/50 px-3 py-1.5 text-sm text-soft transition-colors hover:border-indigo-500/40 hover:text-foreground"
           >
             <BarChart3 className="h-4 w-4" />
@@ -273,7 +276,7 @@ const CandidateCard: React.FC<{ candidate: InvitedCandidate }> = ({ candidate })
             <li key={session.sessionId}>
               {reviewable ? (
                 <Link
-                  to={`/dashboard/sessions/${session.sessionId}`}
+                  href={`/dashboard/sessions/${session.sessionId}`}
                   className="flex items-center justify-between gap-3 py-2 hover:text-foreground"
                   aria-label={`Ver el código de ${candidate.fullName} en ${session.challengeTitle}`}
                 >

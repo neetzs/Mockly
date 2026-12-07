@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Loader2, Play } from 'lucide-react';
 import { useAuth } from '@/features/auth/context';
 import { ApiError, interviewService } from '@/features/interviews/services/interview.service';
@@ -21,7 +23,7 @@ const completedPracticeAttempts = (interviews: InterviewSummary[]) =>
  */
 export const PracticePage: React.FC = () => {
   const { token, logout } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [challenges, setChallenges] = useState<PracticeChallenge[] | null>(null);
   const [history, setHistory] = useState<InterviewSummary[] | null>(null);
@@ -64,7 +66,7 @@ export const PracticePage: React.FC = () => {
     setError(null);
     try {
       const attempt = await practiceService.startAttempt(challengeId, token);
-      navigate(`/interviews/${attempt.id}`);
+      router.push(`/interviews/${attempt.id}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) logout();
       setError(err instanceof Error ? err.message : 'No se pudo iniciar la práctica.');

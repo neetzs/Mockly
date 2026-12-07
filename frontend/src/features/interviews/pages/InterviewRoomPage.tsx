@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, useParams } from 'next/navigation';
 import Editor from '@monaco-editor/react';
 import { ArrowLeft, Loader2, Play, RotateCcw, Send } from 'lucide-react';
 import { useAuth } from '../../auth/context';
@@ -22,7 +25,7 @@ export const InterviewRoomPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { token, logout } = useAuth();
   const { resolvedTheme } = useTheme();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [interview, setInterview] = useState<InterviewDetail | null>(null);
   const [code, setCode] = useState('');
@@ -89,7 +92,7 @@ export const InterviewRoomPage: React.FC = () => {
     runAction(async () => {
       if (!token || !interview) return;
       const attempt = await practiceService.startAttempt(interview.challengeId, token);
-      navigate(`/interviews/${attempt.id}`);
+      router.push(`/interviews/${attempt.id}`);
     });
 
   if (loadError) {
@@ -210,7 +213,7 @@ const unwrapLines = (text: string) => text.replace(/([^\n])\n(?!\n)/g, '$1 ');
 
 const BackLink: React.FC<{ isPractice: boolean }> = ({ isPractice }) => (
   <Link
-    to={isPractice ? '/practice' : '/interviews'}
+    href={isPractice ? '/practice' : '/interviews'}
     className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
   >
     <ArrowLeft className="h-3.5 w-3.5" />

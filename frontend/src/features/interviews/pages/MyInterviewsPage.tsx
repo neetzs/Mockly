@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronRight, Dumbbell, Loader2 } from 'lucide-react';
 import { useAuth } from '../../auth/context';
 import { ApiError, interviewService } from '../services/interview.service';
@@ -60,7 +62,7 @@ export const MyInterviewsPage: React.FC = () => {
           <p className="text-sm text-muted-foreground">Elegí un reto para entrar a la sala de código.</p>
         </div>
         <Link
-          to="/practice"
+          href="/practice"
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface/50 px-3 py-1.5 text-sm text-soft transition-colors hover:border-indigo-500/40 hover:text-foreground"
         >
           <Dumbbell className="h-4 w-4" />
@@ -75,7 +77,7 @@ export const MyInterviewsPage: React.FC = () => {
             Cuando una empresa te invite a una búsqueda, la vas a ver acá. Mientras tanto, practicá con la biblioteca.
           </p>
           <Link
-            to="/practice"
+            href="/practice"
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
           >
             <Dumbbell className="h-4 w-4" />
@@ -103,7 +105,7 @@ const InterviewSection: React.FC<{ title: string; interviews: InterviewSummary[]
         return (
           <li key={interview.id}>
             <Link
-              to={`/interviews/${interview.id}`}
+              href={`/interviews/${interview.id}`}
               className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface/40 hover:border-indigo-500/40 hover:bg-surface/80 transition-colors px-5 py-4"
             >
               <div className="min-w-0 space-y-1 text-left">

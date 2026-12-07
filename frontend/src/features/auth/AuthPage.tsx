@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from './context/useAuth';
 import { authService } from './services/auth.service';
 import { homePathFor } from '@/routes/paths';
 import { ThemeToggle } from '@/features/theme';
 import { ShieldCheck, UserCheck, Briefcase, Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 
-    /** mode viene de la ruta: /login o /register. Las pestañas navegan entre ambas URLs. */
-    export const AuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
+    /** mode viene de la ruta: /login o /register. Las pestañas navegan entre ambas URLs.
+     *  from: ruta a la que volver después del login (la manda ProtectedRoute como ?from=...). */
+    export const AuthPage: React.FC<{ mode: 'login' | 'register'; from?: string }> = ({ mode, from }) => {
     const { login, user } = useAuth();
-    const navigate = useNavigate();
-    const location = useLocation();
+    const router = useRouter();
     const isLoginMode = mode === 'login';
 
-    // Si ProtectedRoute nos mandó acá, guardó la ruta original en state.from para volver después.
-    const from = (location.state as { from?: string } | null)?.from;
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -32,33 +33,29 @@ import { ShieldCheck, UserCheck, Briefcase, Loader2, AlertCircle, ArrowLeft } fr
         if (isLoginMode) {
             const session = await authService.login({ email, password });
             login(session);
-            navigate(from ?? homePathFor(session.role), { replace: true });
+            router.replace(from ?? homePathFor(session.role));
         } else {
             const session = await authService.register({ email, password, fullName, role });
             login(session);
-            navigate(homePathFor(session.role), { replace: true });
+            router.replace(homePathFor(session.role));
         }
         } catch (err: unknown) {
-        if (err instanceof Error) {
-            setErrorMsg(err.message);
-        } else {
-            setErrorMsg('Error de conexión con el servidor.');
-        }
-        } finally {
+        setErrorMsg(err instanceof Error ? err.message : 'Error de conexión con el servidor.');
+        // Solo en error: si salió bien seguimos en "Procesando..." mientras navegamos al panel.
         setLoading(false);
         }
     };
 
     // Ya logueado (p. ej. entró a /login a mano): lo mandamos a su panel.
-    if (user && !loading) {
-        return <Navigate to={homePathFor(user.role)} replace />;
-    }
+    useEffect(() => {
+        if (user && !loading) router.replace(homePathFor(user.role));
+    }, [user, loading, router]);
 
     return (
         <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 text-foreground font-sans">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
             <div className="mb-6 flex items-center justify-between">
-              <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+              <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" />
             Volver al inicio
             </Link>
@@ -80,7 +77,7 @@ import { ShieldCheck, UserCheck, Briefcase, Loader2, AlertCircle, ArrowLeft } fr
                 type="button"
                 onClick={() => {
                     setErrorMsg(null);
-                    navigate('/login', { state: location.state });
+                    router.push(from ? `/login?from=${encodeURIComponent(from)}` : '/login');
                 }}
                 className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${
                     isLoginMode ? 'bg-indigo-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'
@@ -92,7 +89,7 @@ import { ShieldCheck, UserCheck, Briefcase, Loader2, AlertCircle, ArrowLeft } fr
                 type="button"
                 onClick={() => {
                     setErrorMsg(null);
-                    navigate('/register');
+                    router.push('/register');
                 }}
                 className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${
                     !isLoginMode ? 'bg-indigo-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'

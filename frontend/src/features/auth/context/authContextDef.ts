@@ -5,6 +5,8 @@ import type { UserSession } from '../types/auth.types';
     user: UserSession | null;
     token: string | null;
     isAuthenticated: boolean;
+    /** false mientras no se leyó la sesión (en el servidor y durante la hidratación). */
+    isReady: boolean;
     login: (session: UserSession) => void;
     logout: () => void;
     }

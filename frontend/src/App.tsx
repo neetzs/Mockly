@@ -1,25 +1,29 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./features/auth/context";
 import { ThemeProvider } from "./features/theme";
 import { AuthPage } from "./features/auth/AuthPage";
 import { LandingPage } from "./features/landing/LandingPage";
-import { MyInterviewsPage } from "./features/interviews/pages/MyInterviewsPage";
-import { InterviewRoomPage } from "./features/interviews/pages/InterviewRoomPage";
-import { RecruiterDashboardPage } from "./features/dashboard/RecruiterDashboardPage";
 import { Navbar } from "./components/layout/Navbar";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
-import { PracticePage } from "./features/practice/pages/PracticePage";
-import { CreateOpeningPage } from "./features/dashboard/pages/CreateOpeningPage";
-import { OpeningDetailPage } from "./features/dashboard/pages/OpeningDetailPage";
-import { SessionReviewPage } from "./features/dashboard/pages/SessionReviewPage";
+
+// Páginas protegidas en chunks aparte: Monaco y Recharts no se descargan en la landing ni en el login.
+const MyInterviewsPage = lazy(() => import("./features/interviews/pages/MyInterviewsPage").then((m) => ({ default: m.MyInterviewsPage })));
+const InterviewRoomPage = lazy(() => import("./features/interviews/pages/InterviewRoomPage").then((m) => ({ default: m.InterviewRoomPage })));
+const RecruiterDashboardPage = lazy(() => import("./features/dashboard/RecruiterDashboardPage").then((m) => ({ default: m.RecruiterDashboardPage })));
+const PracticePage = lazy(() => import("./features/practice/pages/PracticePage").then((m) => ({ default: m.PracticePage })));
+const CreateOpeningPage = lazy(() => import("./features/dashboard/pages/CreateOpeningPage").then((m) => ({ default: m.CreateOpeningPage })));
+const OpeningDetailPage = lazy(() => import("./features/dashboard/pages/OpeningDetailPage").then((m) => ({ default: m.OpeningDetailPage })));
+const SessionReviewPage = lazy(() => import("./features/dashboard/pages/SessionReviewPage").then((m) => ({ default: m.SessionReviewPage })));
 
 /** Layout de la app logueada: navbar + contenedor. Las páginas se renderizan en <Outlet />. */
 const AppLayout: React.FC = () => (
   <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-indigo-500 selection:text-white">
     <Navbar />
     <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8 flex flex-col">
-      <Outlet />
+      <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+        <Outlet />
+      </Suspense>
     </main>
   </div>
 );

@@ -48,6 +48,18 @@ Mockly/
 ├── .env.example
 ├── .gitignore
 └── README.md
+```
+
+## Decisión técnica: React + Vite en lugar de Next.js
+
+La consigna del proyecto final sugiere Next.js (App Router) para el frontend. Mockly usa **React 19 + Vite** (SPA) por decisión consciente:
+
+- **El backend ya es la capa de servidor.** Toda la lógica de negocio, autenticación (JWT), evaluación por IA, generación de PDF y tiempo real (SignalR) vive en la API .NET con Clean Architecture. Next.js aporta sobre todo renderizado en servidor y rutas de API propias, que acá duplicarían lo que ya resuelve el backend.
+- **La app es privada e interactiva.** Casi todas las pantallas (sala de entrevista con Monaco, dashboard en tiempo real, gráficos) están detrás del login y dependen del navegador: WebSockets, editor de código, estado en vivo. El SSR y el SEO, el fuerte de Next.js, no suman en ese contexto; solo la landing es pública.
+- **Deploy más simple.** El build de Vite son archivos estáticos que sirve nginx en un contenedor liviano; no hace falta un servidor Node en producción.
+- **Tiempos de la entrega.** El frontend ya estaba terminado, probado y desplegado en Azure; reescribirlo antes de la entrega agregaba riesgo sin mejorar la funcionalidad.
+
+Para comprobar que el cambio es viable se hizo una migración exploratoria en la rama [`feat/nextjs-migration`](https://github.com/neetzs/Mockly/tree/feat/nextjs-migration): App Router, `next/link` y `next/navigation` en lugar de React Router, y lectura de sesión y tema compatible con SSR (`useSyncExternalStore`). Queda como base si a futuro conviene pasar a Next.js, por ejemplo para guardar la sesión en una cookie `httpOnly` o renderizar la landing en el servidor.
 
 ## Cómo levantarlo
 
